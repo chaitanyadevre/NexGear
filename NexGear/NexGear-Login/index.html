@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexGear — Smart Devices</title>
+  <style>
+    /* CSS same rakha hai jo tumne design kiya tha */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0a0f1e 0%, #0d1b35 50%, #071225 100%);
+      overflow-x: hidden;
+    }
+    .bg-glow {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(30,130,255,0.18) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 20%, rgba(0,195,255,0.12) 0%, transparent 45%),
+        radial-gradient(ellipse at 60% 80%, rgba(120,80,255,0.10) 0%, transparent 50%);
+    }
+    .floating-icon {
+      position: fixed; pointer-events: none; user-select: none;
+      animation: float var(--dur, 7s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+      opacity: var(--op, 0.1);
+      font-size: var(--size, 40px);
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      33%       { transform: translateY(-16px) rotate(2deg); }
+      66%       { transform: translateY(-8px) rotate(-2deg); }
+    }
+    .orb {
+      position: fixed; border-radius: 50%; pointer-events: none;
+      animation: pulse-orb 4s ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+      filter: blur(1px);
+    }
+    @keyframes pulse-orb {
+      0%, 100% { transform: scale(1); opacity: 0.4; }
+      50%       { transform: scale(1.5); opacity: 0.9; }
+    }
+    .page { min-height: 100vh; display: flex; position: relative; z-index: 1; }
+    .left-panel {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 60px 48px;
+      animation: slide-in-left 0.8s ease-out both;
+    }
+    @keyframes slide-in-left {
+      from { opacity: 0; transform: translateX(-40px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .left-inner { max-width: 480px; width: 100%; }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 44px; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #1e82ff, #00c3ff);
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+    }
+    .brand-name { font-size: 24px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+    .hero-title {
+      font-size: 52px; font-weight: 800; color: #fff;
+      line-height: 1.15; margin-bottom: 20px; letter-spacing: -1px;
+    }
+    .hero-title span {
+      background: linear-gradient(90deg, #1e82ff, #00c3ff);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-sub { color: #8899bb; font-size: 17px; line-height: 1.6; margin-bottom: 36px; }
+    .feature-cards { display: flex; flex-direction: column; gap: 14px; }
+    .feature-card {
+      display: flex; align-items: center; gap: 16px;
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px; padding: 18px 22px;
+      animation: fade-up 0.5s ease-out both;
+    }
+    .feature-card:nth-child(1) { animation-delay: 0.3s; }
+    .feature-card:nth-child(2) { animation-delay: 0.45s; }
+    .feature-card:nth-child(3) { animation-delay: 0.6s; }
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .feature-icon { font-size: 26px; flex-shrink: 0; }
+    .feature-title { color: #fff; font-size: 14px; font-weight: 600; }
+    .feature-desc  { color: #8899bb; font-size: 12px; margin-top: 2px; }
+    .right-panel {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      padding: 48px 24px;
+      animation: slide-in-right 0.7s ease-out both;
+    }
+    @keyframes slide-in-right {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .form-card {
+      width: 100%; max-width: 440px;
+      background: rgba(10,15,30,0.72);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 24px; padding: 36px;
+      box-shadow: 0 0 60px rgba(30,130,255,0.12), 0 30px 60px rgba(0,0,0,0.55);
+    }
+    .tab-bar {
+      display: flex; background: rgba(255,255,255,0.05);
+      border-radius: 14px; padding: 5px; margin-bottom: 32px;
+    }
+    .tab-btn {
+      flex: 1; padding: 11px; border: none; cursor: pointer;
+      border-radius: 10px; font-size: 14px; font-weight: 600;
+      transition: all 0.3s ease; background: transparent; color: #6677aa;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #1e82ff, #00c3ff); color: #fff;
+      box-shadow: 0 4px 20px rgba(30,130,255,0.4);
+    }
+    .form-title { color: #fff; font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+    .form-sub   { color: #6677aa; font-size: 14px; margin-bottom: 26px; }
+    .field { margin-bottom: 18px; }
+    .field-label {
+      display: block; color: #8899bb; font-size: 11px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px;
+    }
+    .field-input {
+      width: 100%; background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 14px; padding: 14px 18px;
+      color: #fff; font-size: 14px; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s; font-family: inherit;
+    }
+    .field-input::placeholder { color: #445577; }
+    .field-input:focus {
+      border-color: rgba(30,130,255,0.5);
+      box-shadow: 0 0 0 3px rgba(30,130,255,0.15);
+    }
+    .forgot-link {
+      display: block; text-align: right; color: #4499ff; font-size: 12px;
+      margin-top: -10px; margin-bottom: 18px; text-decoration: none; transition: color 0.2s;
+    }
+    .forgot-link:hover { color: #6bb8ff; }
+    .submit-btn {
+      width: 100%; padding: 15px;
+      background: linear-gradient(135deg, #1e82ff, #00c3ff);
+      border: none; border-radius: 14px; color: #fff; font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; font-family: inherit;
+      box-shadow: 0 6px 24px rgba(30,130,255,0.4); position: relative; overflow: hidden;
+    }
+    .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 32px rgba(30,130,255,0.5); }
+    .submit-btn:active { transform: translateY(0); }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn-spinner {
+      display: inline-block; width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+      border-radius: 50%; animation: spin 0.8s linear infinite;
+      vertical-align: middle; margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .divider {
+      display: flex; align-items: center; gap: 14px;
+      margin: 22px 0; color: #445577; font-size: 12px;
+    }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.08); }
+    .social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .social-btn {
+      padding: 12px; background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10); border-radius: 12px;
+      color: #8899bb; font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: color 0.2s, background 0.2s; font-family: inherit;
+    }
+    .social-btn:hover { color: #fff; background: rgba(255,255,255,0.10); }
+    .switch-mode { text-align: center; margin-top: 22px; color: #445577; font-size: 13px; }
+    .switch-link { color: #4499ff; font-weight: 600; cursor: pointer; text-decoration: none; transition: color 0.2s; }
+    .switch-link:hover { color: #6bb8ff; }
+    .tos { text-align: center; color: #334466; font-size: 11px; margin-top: 14px; }
+    .name-field { overflow: hidden; transition: max-height 0.3s ease, opacity 0.3s ease; }
+    .name-field.hidden  { max-height: 0; opacity: 0; pointer-events: none; }
+    .name-field.visible { max-height: 100px; opacity: 1; }
+    .success-screen {
+      display: none; flex-direction: column; align-items: center;
+      text-align: center; padding: 20px;
+    }
+    .success-icon { font-size: 80px; margin-bottom: 24px; animation: spin 20s linear infinite; }
+    .success-title { color: #fff; font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+    .success-user  { color: #4499ff; font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+    .success-email { color: #6677aa; font-size: 13px; margin-bottom: 24px; }
+    .success-text  { color: #8899bb; font-size: 15px; margin-bottom: 28px; }
+    .signout-link {
+      color: #4499ff; font-size: 13px; cursor: pointer;
+      text-decoration: underline; background: none; border: none; font-family: inherit;
+    }
+    .toast {
+      position: fixed; bottom: 28px; right: 28px; z-index: 9999;
+      padding: 14px 22px; border-radius: 14px; font-size: 14px; font-weight: 500; color: #fff;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      transform: translateY(80px); opacity: 0;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+      max-width: 320px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { background: linear-gradient(135deg, #1e82ff, #00c3ff); }
+    .toast.error   { background: linear-gradient(135deg, #e03060, #ff5080); }
+    .toast-title { font-weight: 700; margin-bottom: 2px; }
+    .toast-msg   { opacity: 0.85; font-size: 12px; }
+    @media (max-width: 768px) {
+      .left-panel { display: none; }
+      .right-panel { padding: 24px 16px; }
+      .form-card { padding: 28px 22px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-glow"></div>
+  <div class="floating-icon" style="left:5%;top:10%;--dur:7s;--delay:0s;--op:0.12;--size:48px;">⌚</div>
+  <div class="floating-icon" style="left:88%;top:15%;--dur:9s;--delay:1.5s;--op:0.10;--size:40px;">🎧</div>
+  <div class="floating-icon" style="left:12%;top:70%;--dur:8s;--delay:3s;--op:0.08;--size:36px;">📱</div>
+  <div class="floating-icon" style="left:82%;top:75%;--dur:11s;--delay:0.5s;--op:0.10;--size:44px;">💻</div>
+
+  <div class="page">
+    <div class="left-panel">
+      <div class="left-inner">
+        <div class="brand">
+          <div class="brand-icon">⚡</div>
+          <span class="brand-name">NexGear</span>
+        </div>
+        <h1 class="hero-title">The Future of<br><span>Smart Devices</span></h1>
+        <p class="hero-sub">Discover premium smartwatches, earbuds, and cutting-edge gadgets.</p>
+        <div class="feature-cards">
+          <div class="feature-card"><div class="feature-icon">⌚</div><div><div class="feature-title">Smart Watches</div><div class="feature-desc">Track health effortlessly</div></div></div>
+          <div class="feature-card"><div class="feature-icon">🎧</div><div><div class="feature-title">Premium Earbuds</div><div class="feature-desc">Crystal clear audio</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <div class="form-card">
+        <div class="success-screen" id="successScreen">
+          <div class="success-icon">⌚</div>
+          <div class="success-title">Welcome to NexGear</div>
+          <div class="success-user" id="successName"></div>
+          <div class="success-email" id="successEmail"></div>
+          <button class="signout-link" id="signOutBtn">Sign out</button>
+        </div>
+
+        <div id="authForm">
+          <div class="tab-bar">
+            <button class="tab-btn active" id="loginTab">Sign In</button>
+            <button class="tab-btn" id="registerTab">Sign Up</button>
+          </div>
+          <div id="formTitle" class="form-title">Welcome back</div>
+          <div id="formSub" class="form-sub">Sign in to your account</div>
+
+          <form id="mainForm">
+            <div class="field name-field hidden" id="nameField">
+              <label class="field-label">Full Name</label>
+              <input type="text" id="nameInput" class="field-input" placeholder="your name..." />
+            </div>
+            <div class="field">
+              <label class="field-label">Email Address</label>
+              <input type="email" id="emailInput" class="field-input" placeholder="you@example.com" required />
+            </div>
+            <div class="field">
+              <label class="field-label">Password</label>
+              <input type="password" id="passwordInput" class="field-input" placeholder="Your password" required />
+            </div>
+            <button type="submit" class="submit-btn" id="submitBtn">Sign In</button>
+          </form>
+
+          <div class="switch-mode">
+            <span id="switchText">Don't have an account? </span>
+            <a class="switch-link" id="switchBtn">Sign up</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <div class="toast-title" id="toastTitle"></div>
+    <div class="toast-msg" id="toastMsg"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+
+    // --- TUMHARI REAL CONFIG ---
+    const firebaseConfig = {
+      apiKey: "AIzaSyCzhHT4m99WKfyd5TsIHIg9m0QRK4ocP6k",
+      authDomain: "example101-92810.firebaseapp.com",
+      projectId: "example101-92810",
+      storageBucket: "example101-92810.firebasestorage.app",
+      messagingSenderId: "803952130701",
+      appId: "1:803952130701:web:8ce4e3a8cb8a3f5d58c0c4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    let mode = 'login';
+
+    // UI Toggle Logic
+    const setMode = (m) => {
+      mode = m;
+      const isLogin = m === 'login';
+      document.getElementById('loginTab').classList.toggle('active', isLogin);
+      document.getElementById('registerTab').classList.toggle('active', !isLogin);
+      document.getElementById('formTitle').textContent = isLogin ? 'Welcome back' : 'Create account';
+      document.getElementById('nameField').className = isLogin ? 'field name-field hidden' : 'field name-field visible';
+      document.getElementById('submitBtn').textContent = isLogin ? 'Sign In' : 'Create Account';
+      document.getElementById('switchText').textContent = isLogin ? "Don't have an account? " : "Already have an account? ";
+      document.getElementById('switchBtn').textContent = isLogin ? "Sign up" : "Sign in";
+    };
+
+    document.getElementById('loginTab').onclick = () => setMode('login');
+    document.getElementById('registerTab').onclick = () => setMode('register');
+    document.getElementById('switchBtn').onclick = () => setMode(mode === 'login' ? 'register' : 'login');
+
+    // Handle Auth
+    document.getElementById('mainForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('emailInput').value;
+      const password = document.getElementById('passwordInput').value;
+      const name = document.getElementById('nameInput').value;
+      const btn = document.getElementById('submitBtn');
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="btn-spinner"></span> Processing...';
+
+      try {
+        if (mode === 'register') {
+          const res = await createUserWithEmailAndPassword(auth, email, password);
+          await updateProfile(res.user, { displayName: name });
+          showUI(name, email);
+        } else {
+          const res = await signInWithEmailAndPassword(auth, email, password);
+          showUI(res.user.displayName || 'User', email);
+        }
+        showToast('success', 'Success!', 'Welcome to NexGear');
+      } catch (err) {
+        showToast('error', 'Auth Error', err.message);
+      }
+      btn.disabled = false;
+      btn.textContent = mode === 'login' ? 'Sign In' : 'Create Account';
+    };
+
+    const showUI = (name, email) => {
+      document.getElementById('authForm').style.display = 'none';
+      document.getElementById('successScreen').style.display = 'flex';
+      document.getElementById('successName').textContent = 'Hello, ' + name;
+      document.getElementById('successEmail').textContent = email;
+    };
+
+    document.getElementById('signOutBtn').onclick = async () => {
+      await signOut(auth);
+      location.reload();
+    };
+
+    const showToast = (type, title, msg) => {
+      const t = document.getElementById('toast');
+      t.className = 'toast ' + type + ' show';
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMsg').textContent = msg;
+      setTimeout(() => t.classList.remove('show'), 3000);
+    };
+  </script>
+</body>
+</html>
